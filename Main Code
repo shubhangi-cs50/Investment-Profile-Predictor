@@ -1,0 +1,66 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+# Sample Data
+data = {
+    'Income': [40000, 60000, 120000, 80000, 45000, 70000, 150000, 200000],
+    'Savings_Rate': [10, 15, 25, 20, 12, 18, 30, 35],
+    'Debt_to_Income_Ratio': [0.4, 0.3, 0.2, 0.25, 0.5, 0.35, 0.15, 0.1],
+    'Age': [25, 35, 45, 30, 40, 28, 50, 60],
+    'Investment_Profile': ['Conservative', 'Balanced', 'Aggressive', 'Balanced', 
+                           'Conservative', 'Balanced', 'Aggressive', 'Aggressive']
+}
+
+# Dataframe creation
+df = pd.DataFrame(data)
+
+# Encode target variable
+df['Investment_Profile'] = df['Investment_Profile'].astype('category').cat.codes
+# 0: Conservative, 1: Balanced, 2: Aggressive
+
+# Split features and target
+X = df[['Income', 'Savings_Rate', 'Debt_to_Income_Ratio', 'Age']]
+y = df['Investment_Profile']
+
+# Standardize numerical features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Split into train and test sets with test_size=0.375
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled, y, test_size=0.375, random_state=42, stratify=y
+)
+
+# Train Logistic Regression model
+model = LogisticRegression(solver='lbfgs', max_iter=200)
+model.fit(X_train, y_train)
+
+# Define a function for user input and prediction
+def predict_investment_profile():
+    print("Enter the following details for prediction:")
+    income = float(input("Income (e.g., 50000): "))
+    savings_rate = float(input("Savings Rate as % (e.g., 20): "))
+    debt_to_income_ratio = float(input("Debt to Income Ratio (e.g., 0.3): "))
+    age = int(input("Age (e.g., 35): "))
+    
+    # Create a DataFrame for user input
+    user_data = pd.DataFrame({
+        'Income': [income],
+        'Savings_Rate': [savings_rate],
+        'Debt_to_Income_Ratio': [debt_to_income_ratio],
+        'Age': [age]
+    })
+    
+    # Scale user input
+    user_data_scaled = scaler.transform(user_data)
+    
+    # Make prediction
+    prediction = model.predict(user_data_scaled)
+    investment_profiles = {0: 'Conservative', 1: 'Balanced', 2: 'Aggressive'}
+    print(f"\nPredicted Investment Profile: {investment_profiles[prediction[0]]}")
+
+# Main program for testing
+if __name__ == "__main__":
+    print("\n--- Investment Profile Prediction ---\n")
+    predict_investment_profile()
